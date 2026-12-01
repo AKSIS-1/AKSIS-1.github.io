@@ -136,8 +136,9 @@ function renderReport(d){
   if (positions.length){
     const rows = positions.map((pos,i)=>{
       const up = (pos.total_pnl_pct||0) >= 0; const du = (pos.day_pnl_pct||0) >= 0;
-      const stop = pos.stop_type === 'manual' ? `stop ${fmtDollar(pos.stop_level)} ⚡ manual` : `stop ${fmtDollar(pos.stop_level)} GTC`;
-      return `<div class="pos" style="--rc:${POS_COLORS[i%POS_COLORS.length]}"><div><div class="tk">${escHtml(pos.symbol)}</div><div class="sub">${pos.shares} sh · entry ${fmtDollar(pos.entry_price)} · ${stop}</div></div><div class="rt"><div class="pnl ${up?'up':'dn'}">${up?'+':''}${(pos.total_pnl_pct||0).toFixed(1)}%</div><div class="px">${fmtDollar(pos.current_price)} · day ${du?'+':''}${(pos.day_pnl_pct||0).toFixed(1)}%</div></div></div>`;
+      // CLU v2.0: passive, read-only — holdings carry no stops. Stop sub-line retired.
+      const stopTxt = (pos.stop_type || pos.stop_level != null) ? ` · stop ${fmtDollar(pos.stop_level)}${pos.stop_type==='manual'?' ⚡ manual':' GTC'}` : '';
+      return `<div class="pos" style="--rc:${POS_COLORS[i%POS_COLORS.length]}"><div><div class="tk">${escHtml(pos.symbol)}</div><div class="sub">${pos.shares} sh · entry ${fmtDollar(pos.entry_price)}${stopTxt}</div></div><div class="rt"><div class="pnl ${up?'up':'dn'}">${up?'+':''}${(pos.total_pnl_pct||0).toFixed(1)}%</div><div class="px">${fmtDollar(pos.current_price)} · day ${du?'+':''}${(pos.day_pnl_pct||0).toFixed(1)}%</div></div></div>`;
     }).join('');
     m += card(rows);
   } else { m += card(`<div class="cb"><div class="empty-sub" style="text-align:left">No active positions.</div></div>`); }
